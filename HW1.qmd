@@ -158,7 +158,7 @@ fitest
 # this shows that the ring numbers are stat. significantly different between female and infant
 # because the p-value is less than 0.05 showing significance 
 ```
-
+ 
 ## **Problem 2 -  Food Expenditure Data**
 
 Please download this dataset. It is from a survey of food expenditures. The respondents were asked to record all the money they spent on food in a given week and then report it. We’re going to do some data cleaning to prepare it for an analysis.
@@ -166,23 +166,149 @@ Please download this dataset. It is from a survey of food expenditures. The resp
 a. Import the data into a data.frame in R. As with the abalone data, you may download the data outside of your submission, but importation should take place inside the problem set submission.
 
 ```{r}
+# Import the food expenditure into R
+# (assumes you already downloaded locally)
 
+# Read the dataset 
+# there are headers
+foodexp <- read.csv("food_expenditure.csv", header = TRUE, sep = ",")
 ```
 
-Clean up the variable names. Simplify them.
+b. Clean up the variable names. Simplify them.
 
-Restrict the data to those paying in US dollars (USD). Show that it worked by confirming the number of observations before and after restricting the data.
+```{r}
+# view names
+colnames(foodexp)
+# rename
+names(foodexp)[2] <- "Age"
+names(foodexp)[3] <- "Household Size"
+names(foodexp)[4] <- "State"
+names(foodexp)[5] <- "Currency"
+names(foodexp)[6] <- "Expense Total (Last Week)"
+names(foodexp)[7] <- "Expense Grocery (Last Week)"
+names(foodexp)[8] <- "Expense Dining (Last Week)"
+names(foodexp)[9] <- "Expense Misc. (Last Week)"
+names(foodexp)[10] <- "Count Dining Out"
+names(foodexp)[11] <- "Alcohol Incl."
+names(foodexp)[12] <- "Food Assistance Programs"
+
+# see renames
+colnames(foodexp)
+```
+c. Restrict the data to those paying in US dollars (USD). Show that it worked by confirming the number of observations before and after restricting the data.
+
+```{r}
+# count data size currently
+fulldatasize <- length(foodexp$ID)
+cat("Full data set size is:", fulldatasize, "responses \n")
+
+# restrict to just USD answers
+usddata <- foodexp[foodexp$Currency == "USD",]
+usddatasize <- length(usddata$ID)
+cat("USD only data set size is:", usddatasize, "responses \n")
+```
 
 There are a number of issues with this data, likely due to the self-reported nature. For each of the following variables, clean them by removing any row with inappropriate data. For each variable, explain your rules for eliminating rows. For example, for the age variable, you might state “Excluded all minors under the age of 18”. (Note that there is no “right” answer here, the goal is to i) choose reasonable rules and ii) carry out the corresponding code.)
 
-The variable related to age.
+d. The variable related to age.
 
-The variable related to state.
+```{r}
+# using usddata 
+# restrict to only adults (age 18+)
+usddata <- usddata[usddata$Age >= 18,]
 
-The four variables related to food expenditures.
+# delete ages too high, oldest person alive is 116
+usddata <- usddata[usddata$Age < 116,]
 
-The variable related to number of times dining out.
+cat("Dataset edited for age now has:", length(usddata$ID), "responses \n")
+```
 
-Report your final number of observations after this cleaning.
+e. The variable related to state.
+
+```{r}
+# remove XX as it is not a state
+usddata <- usddata[!(usddata$State == "XX"),]
+
+# remove NAs or if they didn't answer
+usddata <- usddata[!is.na(usddata$State),]
+
+cat("Dataset edited for state now has:", length(usddata$ID), "responses \n")
+```
+
+f. The four variables related to food expenditures.
+
+```{r}
+# one expense has a letter needs to be removed
+# found gsub through google
+usddata$`Expense Total (Last Week)` <- gsub("~", "", usddata$`Expense Total (Last Week)`)
+# expenses total is a chr needs to be a num
+usddata$`Expense Total (Last Week)`<- as.numeric(usddata$`Expense Total (Last Week)`)
+
+# remove negatives and NAs
+usddata <- usddata[(usddata$`Expense Total (Last Week)` >= 0) & 
+                     (usddata$`Expense Grocery (Last Week)` >= 0) &
+                     (usddata$`Expense Dining (Last Week)` >= 0) &
+                     (usddata$`Expense Misc. (Last Week)`>= 0) ,]
+usddata <- usddata[!is.na(usddata$`Expense Total (Last Week)`) &
+                     !is.na(usddata$`Expense Grocery (Last Week)`) &
+                     !is.na(usddata$`Expense Dining (Last Week)`) &
+                     !is.na(usddata$`Expense Misc. (Last Week)`) ,]
+
+# does total expenses equal sum of columns?
+usddata$`Total Expenses Recalculated` <- rowSums(usddata[, c("Expense Grocery (Last Week)",
+                                                              "Expense Dining (Last Week)",
+                                                              "Expense Misc. (Last Week)")], 
+                                                 na.rm = TRUE)
+matching_rows <- sum(usddata$`Expense Total (Last Week)` == usddata$`Total Expenses Recalculated`, na.rm = TRUE)
+matching_rows
+# none of them match 
+
+# if total expenses is less than the sum of all the other columns, replace it 
+usddata$`Expense Total (Last Week)` <- ifelse(usddata$`Expense Total (Last Week)` <
+                                                usddata$`Total Expenses Recalculated`,
+                                              usddata$`Total Expenses Recalculated`,
+                                              usddata$`Expense Total (Last Week)`)
+
+# flag how many rows are now the same
+usddata$Total_Replaced <- usddata$`Expense Total (Last Week)` == usddata$`Total Expenses Recalculated`
+
+# View count of replaced rows
+num_replaced <- sum(usddata$Total_Replaced, na.rm = TRUE)
+cat("Number of rows where total was replaced:", num_replaced, "\n")
+
+cat("Dataset edited for expenses now has:", length(usddata$ID), "responses \n")
+```
+
+g. The variable related to number of times dining out.
+
+```{r}
+# 21 meals in a week, meaning anything over 21 should be taken out
+# since I have a small dataset, and this might not be so important, I will change it with NA
+
+# Replace any "meals per week" values over 21 with NA
+usddata$`Count Dining Out`[usddata$`Count Dining Out` > 21] <- NA
+
+# Except for school lunches (~$2.50), each dining out experience should cost more than that
+# if Expense Dining / Count Dining Out < $2.50, I replaced with NA
+# Calculate the per-meal dining cost
+usddata$per_dining <- usddata$`Expense Dining (Last Week)` / usddata$`Count Dining Out`
+
+# Replace any per-meal dining cost < $2.50 with NA
+usddata$`Count Dining Out`[usddata$per_dining < 2.5] <- NA
+
+# Count how many were replaced
+sum(is.na(usddata$`Count Dining Out`))
+
+# Since its only 10 of these, I will actually remove them from the dataset
+usddata <- usddata[!is.na(usddata$`Count Dining Out`),]
+```
+
+h. Report your final number of observations after this cleaning.
+```{r}
+cat("The final dataset now has:", length(usddata$ID), "responses \n")
+```
+
+## **Problem 3 - Abalone Data**
+
 
 
