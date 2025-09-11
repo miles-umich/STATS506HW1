@@ -46,17 +46,18 @@ c.  Use the data to answer the following questions:
     2.  For that weight, which sex has the highest correlation?
     3.  What are the weights of the abalone with the most rings?
     4.  What percentage of abalones have a viscera weight larger than their shell weight?
-    
+
 ```{r}
 # Which weight has the highest correlation with rings?
 
 # corr with weight columns and rings
-cor(abalones$Rings, abalones$WholeWeight)
-cor(abalones$Rings, abalones$ShuckedWeight)
-cor(abalones$Rings, abalones$VisceraWeight)
-cor(abalones$Rings, abalones$ShellWeight)
+# found cat so I can print out variables and text
+cat(cor(abalones$Rings, abalones$WholeWeight),
+    cor(abalones$Rings, abalones$ShuckedWeight),
+    cor(abalones$Rings, abalones$VisceraWeight),
+    cor(abalones$Rings, abalones$ShellWeight),
+    "\n The answer is ShellWeight with 0.63 correlation")
 # the answer is ShellWeight with 0.63 correlation
-print("The answer is ShellWeight with 0.63 correlation")
 
 # For that weight, which sex has the highest correlation
 # pull Male, Female, and Infant shell data into different dataframes
@@ -64,11 +65,11 @@ males <- abalones[abalones$Sex == "M",]
 females <- abalones[abalones$Sex == "F",]
 infants <- abalones[abalones$Sex == "I",]
 
-cor(males$Rings, males$ShellWeight)
-cor(females$Rings, females$ShellWeight)
-cor(infants$Rings, infants$ShellWeight)
+cat(cor(males$Rings, males$ShellWeight),
+cor(females$Rings, females$ShellWeight),
+cor(infants$Rings, infants$ShellWeight),
+"\nInfants have the highest correlation with 0.73")
 # infants have the highest correlation with 0.73
-print("Infants have the highest correlation with 0.73")
 
 # What are the weights of the abalone with the most rings?
 # find max rings
@@ -76,24 +77,25 @@ maxrings <- max(abalones$Rings)
 
 # pull abalone with max rings count
 maxringab <- abalones[abalones$Rings == maxrings,]
-print(maxringab)
+#print(maxringab)
 print("The weights of the abalone with the most rings are:")
-# found cat so I can print out variables and text
-cat("Whole Weight:", maxringab$WholeWeight, "\n")
-cat("Shucked Weight:", maxringab$ShuckedWeight, "\n")
-cat("Viscera Weight:", maxringab$VisceraWeight, "\n")
-cat("Shell Weight:", maxringab$ShellWeight, "\n")
-cat("Number of Rings:", maxringab$Rings, "\n")
+cat("Whole Weight:", maxringab$WholeWeight, "\n",
+    "Shucked Weight:", maxringab$ShuckedWeight, "\n",
+    "Viscera Weight:", maxringab$VisceraWeight, "\n",
+    "Shell Weight:", maxringab$ShellWeight, "\n",
+    "Number of Rings:", maxringab$Rings, "\n")
 
 # What percentage of abalones have a viscera weight larger than their shell weight?
 # find out number of abalones that fill criteria
 numlarger <- length(abalones[abalones$VisceraWeight > abalones$ShellWeight,])
+
 #number of abalones
 numab <- length(abalones$VisceraWeight)
 
 perc <- numlarger / numab * 100
-cat("The percent of abalones have a viscera weight larger than their shell weight is", perc*100, "%")
 # percent of abalones have a viscera weight larger than their shell weight is 21.54656 %
+
+cat("The percent of abalones have a viscera weight larger than their shell weight is", perc*100, "%")
 
 ```
 
@@ -158,12 +160,12 @@ fitest
 # this shows that the ring numbers are stat. significantly different between female and infant
 # because the p-value is less than 0.05 showing significance 
 ```
- 
-## **Problem 2 -  Food Expenditure Data**
+
+## **Problem 2 - Food Expenditure Data**
 
 Please download this dataset. It is from a survey of food expenditures. The respondents were asked to record all the money they spent on food in a given week and then report it. We’re going to do some data cleaning to prepare it for an analysis.
 
-a. Import the data into a data.frame in R. As with the abalone data, you may download the data outside of your submission, but importation should take place inside the problem set submission.
+a.  Import the data into a data.frame in R. As with the abalone data, you may download the data outside of your submission, but importation should take place inside the problem set submission.
 
 ```{r}
 # Import the food expenditure into R
@@ -174,11 +176,11 @@ a. Import the data into a data.frame in R. As with the abalone data, you may dow
 foodexp <- read.csv("food_expenditure.csv", header = TRUE, sep = ",")
 ```
 
-b. Clean up the variable names. Simplify them.
+b.  Clean up the variable names. Simplify them.
 
 ```{r}
 # view names
-colnames(foodexp)
+# colnames(foodexp)
 # rename
 names(foodexp)[2] <- "Age"
 names(foodexp)[3] <- "Household Size"
@@ -195,22 +197,25 @@ names(foodexp)[12] <- "Food Assistance Programs"
 # see renames
 colnames(foodexp)
 ```
-c. Restrict the data to those paying in US dollars (USD). Show that it worked by confirming the number of observations before and after restricting the data.
+
+c.  Restrict the data to those paying in US dollars (USD). Show that it worked by confirming the number of observations before and after restricting the data.
 
 ```{r}
 # count data size currently
 fulldatasize <- length(foodexp$ID)
-cat("Full data set size is:", fulldatasize, "responses \n")
 
 # restrict to just USD answers
 usddata <- foodexp[foodexp$Currency == "USD",]
 usddatasize <- length(usddata$ID)
-cat("USD only data set size is:", usddatasize, "responses \n")
+
+# show change
+cat("Full data set size is:", fulldatasize, "responses \n", 
+    "USD only data set size is:", usddatasize, "responses \n")
 ```
 
 There are a number of issues with this data, likely due to the self-reported nature. For each of the following variables, clean them by removing any row with inappropriate data. For each variable, explain your rules for eliminating rows. For example, for the age variable, you might state “Excluded all minors under the age of 18”. (Note that there is no “right” answer here, the goal is to i) choose reasonable rules and ii) carry out the corresponding code.)
 
-d. The variable related to age.
+d.  The variable related to age.
 
 ```{r}
 # using usddata 
@@ -223,7 +228,7 @@ usddata <- usddata[usddata$Age < 116,]
 cat("Dataset edited for age now has:", length(usddata$ID), "responses \n")
 ```
 
-e. The variable related to state.
+e.  The variable related to state.
 
 ```{r}
 # remove XX as it is not a state
@@ -235,7 +240,7 @@ usddata <- usddata[!is.na(usddata$State),]
 cat("Dataset edited for state now has:", length(usddata$ID), "responses \n")
 ```
 
-f. The four variables related to food expenditures.
+f.  The four variables related to food expenditures.
 
 ```{r}
 # one expense has a letter needs to be removed
@@ -260,7 +265,7 @@ usddata$`Total Expenses Recalculated` <- rowSums(usddata[, c("Expense Grocery (L
                                                               "Expense Misc. (Last Week)")], 
                                                  na.rm = TRUE)
 matching_rows <- sum(usddata$`Expense Total (Last Week)` == usddata$`Total Expenses Recalculated`, na.rm = TRUE)
-matching_rows
+# matching_rows
 # none of them match 
 
 # if total expenses is less than the sum of all the other columns, replace it 
@@ -274,12 +279,11 @@ usddata$Total_Replaced <- usddata$`Expense Total (Last Week)` == usddata$`Total 
 
 # View count of replaced rows
 num_replaced <- sum(usddata$Total_Replaced, na.rm = TRUE)
-cat("Number of rows where total was replaced:", num_replaced, "\n")
-
-cat("Dataset edited for expenses now has:", length(usddata$ID), "responses \n")
+cat("Number of rows where total was replaced:", num_replaced, "\n",
+    "Dataset edited for expenses now has:", length(usddata$ID), "responses \n")
 ```
 
-g. The variable related to number of times dining out.
+g.  The variable related to number of times dining out.
 
 ```{r}
 # 21 meals in a week, meaning anything over 21 should be taken out
@@ -303,12 +307,143 @@ sum(is.na(usddata$`Count Dining Out`))
 usddata <- usddata[!is.na(usddata$`Count Dining Out`),]
 ```
 
-h. Report your final number of observations after this cleaning.
+h.  Report your final number of observations after this cleaning.
+
 ```{r}
 cat("The final dataset now has:", length(usddata$ID), "responses \n")
 ```
 
-## **Problem 3 - Abalone Data**
+## **Problem 3 - Collatz conjecture**
 
+The Collatz conjecture is an unsolved problem in mathematics that asks whether repeating two simple operations on a sequence of numbers will eventually reach 1 for positive integers.
 
+a.  Write function nextCollatz that given a positive integer, computes the next number in its Collatz sequence. Be sure to provide a reasonable error on an invalid input. Be sure to document your function (see instructions above).
 
+Input: A positive integer Output: A positive integer
+
+nextCollatz(5) \[1\] 16 nextCollatz(16) \[1\] 8
+
+Demonstrate it works by reproducing the examples.
+
+```{r}
+# make function nextCollatz
+#' nextCollatz
+#' 
+#' finds the next integer in the collatz sequence
+#'
+#' @param input (a positive integer)
+#'
+#' @returns output (a positive integer for the next collatz number in the sequence)
+#'
+nextCollatz <- function(input){
+  # create escape functions
+  if(!is.numeric(input)){
+    Stop("Input must be a numeric")
+  }
+  if(input <= 0){
+    Stop("Input must be a positive number")
+  }
+  
+  output = 0;
+  
+  # check if even or odd
+  if (input %% 2 == 0) {
+    # even numbers need to be n / 2
+    output <- (input / 2)
+    } else {
+      # odd is 3n + 1
+      output <- (3*input + 1)
+      }
+  return(output)
+}
+
+nextCollatz(5)
+nextCollatz(16)
+nextCollatz(8)
+nextCollatz(4)
+nextCollatz(2)
+
+```
+
+b.  Create a function collatzSequence that returns the Collatz sequence for a given input. Use your nextCollatz function to perform the calculation. Be sure to provide a reasonable error on an invalid input. Be sure to document your function (see instructions above).
+
+Input: A positive integer Output: A list containing the vector of the entries in the Collatz sequence, beginning at the input and ending at 1; and the length of the Collatz sequence.
+
+collatzSequence(5) \[1\] 5 16 8 4 2 1 collatzSequence(19) \[1\] 19 58 29 88 44 22 11 34 17 52 26 13 40 20 10 5 16 8 4 2 1
+
+```{r}
+# make function collatzSequence
+#' collatzSequence
+#' 
+#' Function to create a collatz sequence from a starting integer
+#'
+#' @param input (a positive integer)
+#'
+#' @returns output (a vector of the Collatz sequence)
+#'
+collatzSequence <- function(input){
+  # create escape functions
+  if(!is.numeric(input)){
+    Stop("Input must be a numeric")
+  }
+  if(input <= 0){
+    Stop("Input must be a positive number")
+  }
+  if(input == 1){
+    Stop("Collatz of 1 is 1.")
+  }
+  
+  # create output vector
+  output <- numeric(0)
+  
+  # assign first spot to input number
+  output[1] <- input
+  # start index
+  n <- 1
+  
+  # call nextCollatz
+  while (output[n] != 1){
+    # increase to next index
+    n <- n + 1
+    # find nextCollatz and put in next index
+    output[n] <- nextCollatz(output[n-1])
+  }
+  return(output)
+}
+
+collatzSequence(5)
+collatzSequence(19)
+```
+
+c.  Use these functions to find the shortest and longest Collatz sequence starting with values between 100 and 500, inclusive. In the case of ties, report the lowest starting value.
+
+```{r}
+# initialize values
+start <- 100
+end <- 500
+
+# initialize shortest vector
+shortest <- collatzSequence(start)
+
+# initialize longest vector
+longest <- numeric(0)
+
+# loop through all numbers
+for (i in start:end) {
+  # call collatzSequence
+  seq <- collatzSequence(i)
+  
+  if (length(seq) < length(shortest)){
+    shortest <- seq
+  }
+    if (length(seq) > length(longest)){
+    longest <- seq
+  }
+}
+
+print(shortest)
+print(length(shortest))
+print(longest)
+print(length(longest))
+
+```
